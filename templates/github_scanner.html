@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRROR | GitHub Security Scanner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #F7F6FC;
+            color: #29283F;
+            font-family: Arial, sans-serif;
+        }
+
+        .scanner-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .scanner-card, .history-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(40,30,80,.07);
+            margin-bottom: 25px;
+        }
+
+        .scanner-card input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #ddd8ef;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        .scanner-card button {
+            background: #8878D9;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .scanner-card button:hover {
+            background: #7161C4;
+        }
+
+        .small-label {
+            color: #8878D9;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .finding {
+            padding: 15px;
+            margin: 12px 0;
+            background: #fff3f5;
+            border-left: 4px solid #e58a9e;
+            border-radius: 8px;
+        }
+
+        .success-message {
+            background: #edf8f3;
+            padding: 15px;
+            border-radius: 10px;
+            color: #278c70;
+        }
+
+        .history-scroll {
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 14px;
+            border-bottom: 1px solid #eeeaf6;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .history-table th {
+            color: #8878D9;
+        }
+
+        .status-success {
+            color: #278c70;
+            font-weight: bold;
+        }
+
+        .status-error {
+            color: #d65b75;
+            font-weight: bold;
+        }
+
+        .back-link {
+            color: #8878D9;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .disclaimer {
+            color: #77738D;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">✦ MIRROR</div>
+    <div class="nav-tag">GitHub Security Intelligence</div>
+</header>
+
+<main class="scanner-container">
+
+    <div class="scanner-card">
+
+        <p class="small-label">✧ SECURITY INTELLIGENCE</p>
+
+        <h1>GitHub Repository Scanner</h1>
+
+        <p>
+            Inspect selected files in public GitHub repositories
+            for possible exposed credentials.
+        </p>
+
+        <form method="POST">
+
+            <label><b>Public GitHub Repository URL</b></label>
+
+            <input
+                    type="url"
+                    name="repo_url"
+                    placeholder="https://github.com/username/repository"
+                    required
+            >
+
+            <button type="submit">
+                Scan Repository →
+            </button>
+
+        </form>
+
+        {% if result %}
+
+        <hr>
+
+        <h2>Scan Results</h2>
+
+        {% if result.status == "success" %}
+
+        <p>
+            <b>Repository:</b>
+            {{ result.repository }}
+        </p>
+
+        <p>
+            <b>Files checked:</b>
+            {{ result.files_checked }}
+        </p>
+
+        <p>
+            <b>Potential matches:</b>
+            {{ result.findings|length }}
+        </p>
+
+        {% if result.findings %}
+
+        <h3>Potential Security Indicators</h3>
+
+        {% for finding in result.findings %}
+
+        <div class="finding">
+
+            <b>{{ finding.type }}</b>
+
+            <p>
+                <b>File:</b>
+                {{ finding.file }}
+            </p>
+
+            <p>
+                <b>Line:</b>
+                {{ finding.line }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="success-message">
+            No matching patterns detected in checked files.
+        </div>
+
+        {% endif %}
+
+        <p class="disclaimer">
+            {{ result.message }}
+        </p>
+
+        {% else %}
+
+        <div class="finding">
+            {{ result.message }}
+        </div>
+
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="history-card">
+
+        <p class="small-label">✧ YOUR ACTIVITY</p>
+
+        <h2>GitHub Scan History</h2>
+
+        {% if github_history %}
+
+        <div class="history-scroll">
+
+            <table class="history-table">
+
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Repository</th>
+                    <th>Files Checked</th>
+                    <th>Matches</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                {% for scan in github_history %}
+
+                <tr>
+
+                    <td>{{ scan.scan_date }}</td>
+
+                    <td>{{ scan.repository }}</td>
+
+                    <td>{{ scan.files_checked }}</td>
+
+                    <td>{{ scan.finding_count }}</td>
+
+                    <td>
+
+                        {% if scan.status == "success" %}
+
+                        <span class="status-success">
+                                            Completed
+                                        </span>
+
+                        {% else %}
+
+                        <span class="status-error">
+                                            Failed
+                                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No GitHub scans recorded yet.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <p>
+        <a href="/" class="back-link">
+            ← Back to MIRROR Home
+        </a>
+    </p>
+
+    <p class="disclaimer">
+        MIRROR checks selected files in public repositories using
+        basic pattern matching. Results are indicators only,
+        not confirmation of exposed credentials or a complete
+        security audit.
+    </p>
+
+</main>
+
+</body>
+</html>

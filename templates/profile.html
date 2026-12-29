@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRROR | Student Profile</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">✦ MIRROR</div>
+    <div class="nav-tag">Student Identity Setup</div>
+</header>
+
+<main>
+    <section class="hero">
+
+        <div class="small-label">✧ LET'S GET TO KNOW YOU</div>
+
+        <h1>
+            Create your<br>
+            <span>digital profile.</span>
+        </h1>
+
+        <p>
+            Enter basic information to begin understanding
+            your digital footprint.
+        </p>
+
+        <form class="profile-form" action="/profile" method="POST">
+
+            <label>Full Name</label>
+            <input type="text" name="full_name" placeholder="Enter your name" required>
+
+            <label>College Name</label>
+            <input type="text" name="college" placeholder="Enter your college name">
+
+            <label>Course</label>
+            <input type="text" name="course" placeholder="Example: Computer Science">
+
+            <label>Year of Study</label>
+
+            <label for="year">Year of Study</label>
+
+            <select id="year" name="year" required>
+                <option value="" selected disabled>Select your year</option>
+                <option value="First Year">First Year</option>
+                <option value="Second Year">Second Year</option>
+                <option value="Third Year">Third Year</option>
+                <option value="Fourth Year">Fourth Year</option>
+            </select>
+
+
+            <button type="submit" class="start-button">
+                Continue →
+            </button>
+
+        </form>
+
+        <div class="privacy-note">
+            ♡ Your information should remain under your control.
+        </div>
+
+    </section>
+</main>
+
+<footer>
+    © 2026 MIRROR · Digital Identity Protection Platform
+</footer>
+
+</body>
+</html>

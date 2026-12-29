@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIRROR | Analysis Results</title>
+
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="logo">✦ MIRROR</div>
+  <div class="nav-tag">Digital Identity Report</div>
+</header>
+
+<main>
+  <section class="hero">
+
+    <div class="small-label">✧ YOUR ANALYSIS REPORT</div>
+
+    <h1>
+      Your digital<br>
+      <span>identity overview.</span>
+    </h1>
+
+    <p>Your personalized digital footprint assessment.</p>
+
+    <div class="profile-form">
+
+      <h2>Analysis Summary</h2>
+
+      <label>Instagram Profile</label>
+      <p>{{ instagram if instagram else "Not provided" }}</p>
+
+      <label>LinkedIn Profile</label>
+      <p>{{ linkedin if linkedin else "Not provided" }}</p>
+
+      <label>GitHub Profile</label>
+      <p>{{ github if github else "Not provided" }}</p>
+
+      <label>Other Public Profile</label>
+      <p>{{ other if other else "Not provided" }}</p>
+
+      <hr style="margin:25px 0; border:1px solid #EEEAFB;">
+
+      <h2>Digital Footprint Risk Score</h2>
+
+      <div style="background:#EEEAFB; padding:25px;
+                        border-radius:18px; margin-top:20px;">
+
+        <h1 style="font-size:52px; color:#8878D9;">
+          {{ risk_result.score }}<span style="font-size:22px;">/100</span>
+        </h1>
+
+        <h2>{{ risk_result.level }} Risk</h2>
+
+        <p style="margin-top:10px;">
+          Based on your self-reported public information exposure.
+        </p>
+
+      </div>
+
+      <h2 style="margin-top:30px;">Privacy Findings</h2>
+
+      {% if risk_result.findings %}
+      {% for finding in risk_result.findings %}
+      <div style="background:#F7F6FC; padding:15px;
+                                border-radius:12px; margin-top:12px;">
+        {{ finding }}
+      </div>
+      {% endfor %}
+      {% else %}
+      <p style="margin-top:15px;">
+        No exposure indicators were reported.
+      </p>
+      {% endif %}
+
+      <hr style="margin:30px 0; border:1px solid #EEEAFB;">
+
+      <h2>Personalized Privacy Recommendations</h2>
+
+      <p style="margin-top:10px;">
+        Suggestions to improve your digital privacy:
+      </p>
+
+      {% for item in recommendations %}
+
+      <div style="background:#F7F6FC;
+                            padding:18px;
+                            border-radius:14px;
+                            margin-top:15px;
+                            text-align:left;">
+
+        <h3 style="color:#8878D9;">
+          ✦ {{ item.title }}
+        </h3>
+
+        <p style="margin-top:8px;">
+          {{ item.message }}
+        </p>
+
+      </div>
+
+      {% endfor %}
+
+      <div class="privacy-note">
+        ♡ Your privacy. Your identity. Your control.
+      </div>
+
+    </div>
+
+    <a href="/analyzer" class="start-button">
+      Analyze Again →
+    </a>
+
+    <p style="font-size:12px; margin-top:20px;">
+      This is an illustrative self-reported assessment,
+      not a verified cybersecurity audit.
+    </p>
+
+  </section>
+</main>
+
+<footer>
+  © 2026 MIRROR · Digital Identity Protection Platform
+</footer>
+
+</body>
+</html>

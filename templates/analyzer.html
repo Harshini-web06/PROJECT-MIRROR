@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MIRROR | Digital Footprint Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">✦ MIRROR</div>
+    <div class="nav-tag">Digital Footprint Analyzer</div>
+</header>
+
+<main>
+    <section class="hero">
+
+        <div class="small-label">
+            ✧ STEP 2 · DIGITAL FOOTPRINT
+        </div>
+
+        <h1>
+            Explore your<br>
+            <span>digital presence.</span>
+        </h1>
+
+        <p>
+            Submit your public profile links and answer a few
+            privacy questions to understand your digital exposure.
+        </p>
+
+        <form class="profile-form" action="/analyzer" method="POST">
+
+            <h2>Public Profile Links</h2>
+
+            <label>Instagram Profile URL</label>
+            <input type="url" name="instagram"
+                   placeholder="https://www.instagram.com/username">
+
+            <label>LinkedIn Profile URL</label>
+            <input type="url" name="linkedin"
+                   placeholder="https://www.linkedin.com/in/username">
+
+            <label>GitHub Profile URL</label>
+            <input type="url" name="github"
+                   placeholder="https://github.com/username">
+
+            <label>Other Public Profile URL</label>
+            <input type="url" name="other"
+                   placeholder="Enter another public profile URL">
+
+            <hr style="margin: 30px 0; border: 1px solid #EEEAFB;">
+
+            <h2>Privacy Exposure Assessment</h2>
+
+            <p style="font-size: 13px; margin-top: 10px;">
+                Based on your own knowledge of information visible
+                on your public profiles. Do not enter actual private
+                details here.
+            </p>
+
+            <label>Is your email address publicly visible?</label>
+            <select name="public_email" required>
+                <option value="" selected disabled>Select an answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+
+            <label>Is your phone number publicly visible?</label>
+            <select name="public_phone" required>
+                <option value="" selected disabled>Select an answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+
+            <label>Is your location publicly visible?</label>
+            <select name="public_location" required>
+                <option value="" selected disabled>Select an answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+
+            <label>Is your date of birth publicly visible?</label>
+            <select name="public_dob" required>
+                <option value="" selected disabled>Select an answer</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+            </select>
+
+            <button type="submit" class="start-button">
+                Analyze My Footprint →
+            </button>
+
+        </form>
+
+        <div class="privacy-note">
+            ♡ Your privacy. Your identity. Your control.
+        </div>
+
+    </section>
+</main>
+
+<footer>
+    © 2026 MIRROR · Digital Identity Protection Platform
+</footer>
+
+</body>
+</html>

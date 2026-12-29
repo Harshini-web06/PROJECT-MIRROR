@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MIRROR | Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">✦ MIRROR</div>
+
+    <nav class="dashboard-nav">
+        <a href="#overview">Overview</a>
+        <a href="#insights">Insights</a>
+        <a href="#tracker">Tracker</a>
+        <a href="#history">History</a>
+        <a href="#reports">Reports</a>
+        <a href="#settings">Settings</a>
+    </nav>
+
+    <div class="nav-tag">Digital Security Center</div>
+</header>
+
+<main>
+    <section class="hero">
+
+        <div class="small-label">
+            ✧ PERSONAL SECURITY DASHBOARD
+        </div>
+
+        <h1>
+            Your digital world,<br>
+            <span>under your control.</span>
+        </h1>
+
+        <p>
+            Welcome to your MIRROR security dashboard.
+            Explore your digital footprint and improve your privacy.
+        </p>
+
+
+        <!-- OVERVIEW -->
+
+        <div id="overview" class="overview-grid">
+
+            <div class="overview-card">
+                <span>🛡️</span>
+                <h2>{{ risk_result.score }}/100</h2>
+                <p>Digital Risk Score</p>
+            </div>
+
+            <div class="overview-card">
+                <span>🔗</span>
+                <h2>{{ analysis_results|selectattr('status', 'equalto', 'Link received')|list|length }}</h2>
+                <p>Profile Links Submitted</p>
+            </div>
+
+            <div class="overview-card">
+                <span>⚠️</span>
+                <h2>{{ risk_result.findings|length }}</h2>
+                <p>Privacy Findings</p>
+            </div>
+
+            <div class="overview-card">
+                <span>💡</span>
+                <h2>{{ recommendations|length }}</h2>
+                <p>Recommendations</p>
+            </div>
+
+        </div>
+
+
+        <!-- SECURITY SCORE -->
+
+        <div class="risk-box
+        {% if risk_result.score > 75 %}risk-high
+        {% elif risk_result.score > 25 %}risk-medium
+        {% else %}risk-low{% endif %}">
+
+            <h2>Your Digital Footprint Risk</h2>
+
+            <div class="risk-meter"
+                 style="--score: {{ risk_result.score }}">
+
+                <div class="risk-meter-inner">
+                <span class="meter-number">
+                    {{ risk_result.score }}
+                </span>
+                    <span class="meter-total">/100</span>
+                </div>
+
+            </div>
+
+            <h2>{{ risk_result.level }} Risk</h2>
+
+            <p>
+                Your assessment is based on the privacy information
+                you reported.
+            </p>
+
+        </div>
+
+
+        <!-- SCORE COMPARISON -->
+
+        <div class="dashboard-card comparison-card">
+
+            <h2>📊 Security Score Comparison</h2>
+
+            {% if previous_score is not none %}
+
+            <div class="comparison-values">
+
+                <div>
+                    <span>Previous Score</span>
+                    <h3>{{ previous_score }}/100</h3>
+                </div>
+
+                <div>
+                    <span>Current Score</span>
+                    <h3>{{ risk_result.score }}/100</h3>
+                </div>
+
+            </div>
+
+            {% if score_difference < 0 %}
+
+            <div class="comparison-result comparison-good">
+                ✨ Your reported exposure score decreased by
+                {{ score_difference|abs }} points.
+            </div>
+
+            {% elif score_difference > 0 %}
+
+            <div class="comparison-result comparison-warning">
+                ⚠️ Your reported exposure score increased by
+                {{ score_difference }} points.
+            </div>
+
+            {% else %}
+
+            <div class="comparison-result comparison-neutral">
+                Your reported exposure score remains unchanged.
+            </div>
+
+            {% endif %}
+
+            {% else %}
+
+            <p>
+                Complete another assessment to compare your
+                current score with your previous assessment.
+            </p>
+
+            {% endif %}
+
+            <p class="comparison-note">
+                This comparison reflects changes in your self-reported
+                information, not a verified security improvement.
+            </p>
+
+        </div>
+
+
+        <!-- SECURITY INSIGHTS -->
+
+        <div id="insights" class="dashboard-card insights-card">
+
+            <h2>✦ Security Insights</h2>
+
+            {% if risk_result.level == "Low" %}
+
+            <div class="insight-status insight-low">
+                <span>✓</span>
+                <div>
+                    <h3>Good Privacy Awareness</h3>
+                    <p>
+                        Your reported exposure is relatively low.
+                        Continue reviewing your privacy settings.
+                    </p>
+                </div>
+            </div>
+
+            {% elif risk_result.level == "Moderate" %}
+
+            <div class="insight-status insight-medium">
+                <span>!</span>
+                <div>
+                    <h3>Privacy Improvements Suggested</h3>
+                    <p>
+                        Some personal information may be exposed.
+                        Review your public profile settings.
+                    </p>
+                </div>
+            </div>
+
+            {% elif risk_result.level == "High" %}
+
+            <div class="insight-status insight-high">
+                <span>⚠</span>
+                <div>
+                    <h3>Higher Exposure Detected</h3>
+                    <p>
+                        Several information categories were reported
+                        as publicly visible. Consider limiting exposure.
+                    </p>
+                </div>
+            </div>
+
+            {% else %}
+
+            <div class="insight-status insight-critical">
+                <span>!</span>
+                <div>
+                    <h3>Very High Reported Exposure</h3>
+                    <p>
+                        Review the information you reported and
+                        prioritize reducing unnecessary public exposure.
+                    </p>
+                </div>
+            </div>
+
+            {% endif %}
+
+            <div class="insight-detail">
+                <strong>What does this score mean?</strong>
+                <p>
+                    MIRROR calculates an illustrative risk score using
+                    four self-reported exposure categories: email,
+                    phone number, location and date of birth.
+                    It is not a verified security audit.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- PROFILE SUMMARY -->
+
+        <div class="dashboard-card">
+
+            <h2>🔗 Profile Link Analysis</h2>
+
+            <p>
+                These results check the submitted URL format only.
+                Profile contents have not been scanned.
+            </p>
+
+            {% for item in analysis_results %}
+
+            <div class="finding-item">
+
+                <strong>{{ item.platform }}</strong>
+
+                <p>Status: {{ item.status }}</p>
+
+                <p>Risk: {{ item.risk }}</p>
+
+                <p>{{ item.message }}</p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- PRIVACY FINDINGS -->
+
+        <div class="dashboard-card">
+
+            <h2>⚠️ Privacy Findings</h2>
+
+            {% if risk_result.findings %}
+
+            {% for finding in risk_result.findings %}
+
+            <div class="finding-item">
+                {{ finding }}
+            </div>
+
+            {% endfor %}
+
+            {% else %}
+
+            <div class="finding-item">
+                No exposure indicators were reported
+                in this assessment.
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- RISK BREAKDOWN -->
+
+        <div class="dashboard-card">
+
+            <h2>📈 Risk Breakdown</h2>
+
+            <p>
+                Distribution of the four privacy exposure categories
+                reported in your assessment.
+            </p>
+
+            <canvas id="riskChart"></canvas>
+
+        </div>
+
+
+        <!-- RECOMMENDATIONS -->
+
+        <div class="dashboard-card">
+
+            <h2>💡 Personalized Privacy Recommendations</h2>
+
+            {% for item in recommendations %}
+
+            <div class="recommendation-item">
+
+                <h3>✦ {{ item.title }}</h3>
+
+                <p>{{ item.message }}</p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- PRIVACY IMPROVEMENT TRACKER -->
+
+        <div id="tracker" class="dashboard-card">
+
+            <h2>✦ Privacy Improvement Tracker</h2>
+
+            <p>
+                Track the privacy actions you have completed.
+                Your progress will be saved automatically.
+            </p>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <p id="progressText">0% completed</p>
+
+            <div class="tracker-item">
+                <label>
+                    <input type="checkbox" class="privacy-task">
+                    Review social media privacy settings
+                </label>
+            </div>
+
+            <div class="tracker-item">
+                <label>
+                    <input type="checkbox" class="privacy-task">
+                    Hide personal contact information
+                </label>
+            </div>
+
+            <div class="tracker-item">
+                <label>
+                    <input type="checkbox" class="privacy-task">
+                    Limit public location sharing
+                </label>
+            </div>
+
+            <div class="tracker-item">
+                <label>
+                    <input type="checkbox" class="privacy-task">
+                    Review profile visibility
+                </label>
+            </div>
+
+            <div class="tracker-item">
+                <label>
+                    <input type="checkbox" class="privacy-task">
+                    Enable two-factor authentication
+                </label>
+            </div>
+
+        </div>
+
+
+        <!-- RISK TREND -->
+
+        <div class="dashboard-card">
+
+            <h2>📉 Risk Trend Analysis</h2>
+
+            <p>
+                View your saved assessment scores over time.
+            </p>
+
+            <canvas id="trendChart"></canvas>
+
+        </div>
+
+
+        <!-- SCAN HISTORY -->
+
+        <div id="history" class="dashboard-card">
+
+            <h2>🕒 Scan History</h2>
+
+            <p>Your previously saved assessments.</p>
+
+            {% if scan_history %}
+
+            <div class="timeline">
+
+                {% for scan in scan_history %}
+
+                <div class="timeline-item">
+
+                    <div class="timeline-dot"></div>
+
+                    <div class="timeline-content">
+
+                        <h3>Security Assessment</h3>
+
+                        <p>
+                            Date: {{ scan.scan_date }}
+                        </p>
+
+                        <p>
+                            Risk Score: {{ scan.risk_score }}/100
+                        </p>
+
+                        <p>
+                            Risk Level: {{ scan.risk_level }}
+                        </p>
+
+                        <span class="timeline-status">
+                                Saved Assessment
+                            </span>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <p>No assessment history available.</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- REPORTS -->
+
+        <div id="reports" class="dashboard-card report-info-card">
+
+            <h2>📄 Security Reports</h2>
+
+            <p>
+                Generate a PDF report containing your assessment,
+                profile link checks, findings and recommendations.
+            </p>
+
+            <div class="report-info-row">
+                <span>Report Name</span>
+                <strong>MIRROR Security Report</strong>
+            </div>
+
+            <div class="report-info-row">
+                <span>Risk Score</span>
+                <strong>{{ risk_result.score }}/100</strong>
+            </div>
+
+            <div class="report-info-row">
+                <span>Risk Level</span>
+                <strong>{{ risk_result.level }}</strong>
+            </div>
+
+            <div class="report-disclaimer">
+                This report is based on self-reported information
+                and basic URL format checks. It is not a verified
+                cybersecurity audit or breach assessment.
+            </div>
+
+            <a href="{{ url_for('download_report') }}"
+               class="start-button"
+               style="margin-top:22px;">
+                Download Security Report ↓
+            </a>
+
+        </div>
+
+
+        <!-- SETTINGS -->
+
+        <div id="settings" class="dashboard-card">
+
+            <h2>⚙️ MIRROR Settings</h2>
+
+            <div class="finding-item">
+                <strong>Privacy First</strong>
+                <p>
+                    MIRROR uses the information submitted through
+                    this local demonstration application.
+                </p>
+            </div>
+
+            <div class="finding-item">
+                <strong>Assessment History</strong>
+                <p>
+                    Assessment scores and findings are saved
+                    in the local SQLite database.
+                </p>
+            </div>
+
+            <div class="finding-item">
+                <strong>Security Notice</strong>
+                <p>
+                    Do not submit passwords, private account details
+                    or sensitive personal information.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- ACTION BUTTONS -->
+
+        <div style="margin-top:35px;">
+
+            <a href="{{ url_for('analyzer') }}"
+               class="start-button">
+                Analyze Again ↻
+            </a>
+
+            <a href="{{ url_for('home') }}"
+               class="start-button"
+               style="margin-left:10px;">
+                Home
+            </a>
+
+        </div>
+
+        <div class="privacy-note">
+            ♡ Your privacy. Your identity. Your control.
+        </div>
+
+    </section>
+</main>
+
+
+<footer>
+    © 2026 MIRROR · Student Digital Identity Protection Platform
+</footer>
+
+
+<script>
+
+    // ====================================
+    // 1. PRIVACY IMPROVEMENT TRACKER
+    // ====================================
+
+    const privacyTasks =
+        document.querySelectorAll(".privacy-task");
+
+    const progressFill =
+        document.getElementById("progressFill");
+
+    const progressText =
+        document.getElementById("progressText");
+
+    const storageKey = "mirrorPrivacyTasks";
+
+    // Restore saved checkbox progress
+
+    let savedTasks = [];
+
+    try {
+        savedTasks = JSON.parse(
+            localStorage.getItem(storageKey) || "[]"
+        );
+
+        if (!Array.isArray(savedTasks)) {
+            savedTasks = [];
+        }
+
+    } catch (error) {
+        savedTasks = [];
+    }
+
+
+    // Restore previously completed actions
+
+    privacyTasks.forEach((task, index) => {
+
+        task.checked = savedTasks[index] === true;
+
+    });
+
+
+    // Calculate and save progress
+
+    function updateProgress() {
+
+        let completed = 0;
+
+        const taskStates = [];
+
+        privacyTasks.forEach(task => {
+
+            taskStates.push(task.checked);
+
+            if (task.checked) {
+                completed++;
+            }
+
+        });
+
+        const total = privacyTasks.length;
+
+        const percentage = Math.round(
+            (completed / total) * 100
+        );
+
+        progressFill.style.width = percentage + "%";
+
+        progressText.textContent =
+            percentage + "% completed (" +
+            completed + " of " + total + " actions)";
+
+        localStorage.setItem(
+            storageKey,
+            JSON.stringify(taskStates)
+        );
+
+    }
+
+
+    // Listen for checkbox changes
+
+    privacyTasks.forEach(task => {
+
+        task.addEventListener("change", updateProgress);
+
+    });
+
+
+    // Display saved progress immediately
+
+    updateProgress();
+
+
+    // ====================================
+    // 2. RISK BREAKDOWN CHART
+    // ====================================
+
+    const findings = {{ risk_result.findings | tojson }};
+
+    const emailCount = findings.filter(
+        item => item.toLowerCase().includes("email")
+    ).length;
+
+    const phoneCount = findings.filter(
+        item => item.toLowerCase().includes("phone")
+    ).length;
+
+    const locationCount = findings.filter(
+        item => item.toLowerCase().includes("location")
+    ).length;
+
+    const dobCount = findings.filter(
+        item => item.toLowerCase().includes("birth")
+    ).length;
+
+
+    new Chart(document.getElementById("riskChart"), {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+                "Email",
+                "Phone",
+                "Location",
+                "Date of Birth"
+            ],
+
+            datasets: [{
+
+                data: [
+                    emailCount,
+                    phoneCount,
+                    locationCount,
+                    dobCount
+                ],
+
+                backgroundColor: [
+                    "#8878D9",
+                    "#69B9A7",
+                    "#F0A8B8",
+                    "#E8C77A"
+                ],
+
+                borderWidth: 3,
+                borderColor: "#FFFFFF"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+
+        }
+
+    });
+
+
+    // ====================================
+    // 3. RISK TREND CHART
+    // ====================================
+
+    const historyDates = {{ scan_history | map(attribute='scan_date') | list | reverse | list | tojson }};
+
+    const historyScores = {{ scan_history | map(attribute='risk_score') | list | reverse | list | tojson }};
+
+
+    new Chart(document.getElementById("trendChart"), {
+
+        type: "line",
+
+        data: {
+
+            labels: historyDates,
+
+            datasets: [{
+
+                label: "Digital Risk Score",
+
+                data: historyScores,
+
+                borderColor: "#8878D9",
+
+                backgroundColor: "rgba(136,120,217,0.15)",
+
+                fill: true,
+
+                tension: 0.4,
+
+                pointRadius: 5,
+
+                pointBackgroundColor: "#69B9A7"
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
